@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Pixel Racer 8-Bit</title>
+<title>PIXEL RACER 8-BIT</title>
 
 <style>
 *{
@@ -14,21 +14,21 @@
 
 body{
     background:#111;
-    font-family:Courier New, monospace;
     color:white;
+    font-family:"Courier New",monospace;
     text-align:center;
     overflow:hidden;
 }
 
 h1{
+    color:#FFD700;
     margin:15px;
-    color:#ffcc00;
     text-shadow:3px 3px #000;
 }
 
 #info{
+    font-size:20px;
     margin-bottom:10px;
-    font-size:18px;
 }
 
 #game{
@@ -36,42 +36,83 @@ h1{
     height:700px;
     margin:auto;
     position:relative;
-    background:#444;
     overflow:hidden;
-    border:6px solid #fff;
+    border:6px solid white;
+    background:
+    linear-gradient(
+        to right,
+        #228b22 0%,
+        #228b22 15%,
+        #555 15%,
+        #555 85%,
+        #228b22 85%,
+        #228b22 100%
+    );
 }
 
 .roadLine{
+    position:absolute;
     width:10px;
     height:60px;
-    background:white;
-    position:absolute;
     left:195px;
+    background:white;
 }
 
 .car{
     width:50px;
     height:80px;
     position:absolute;
-    border:3px solid black;
 }
 
-.player{
-    background:red;
+.body{
+    position:absolute;
+    left:0;
+    top:0;
+    width:50px;
+    height:80px;
+    border:3px solid #000;
+    border-radius:4px;
 }
 
-.enemy1{
-    background:blue;
+.player .body{
+    background:#ff3333;
 }
 
-.enemy2{
-    background:green;
+.enemy1 .body{
+    background:#3388ff;
 }
+
+.enemy2 .body{
+    background:#33cc66;
+}
+
+.windshield{
+    position:absolute;
+    top:10px;
+    left:12px;
+    width:22px;
+    height:20px;
+    background:#8fd3ff;
+    border:2px solid rgba(255,255,255,.5);
+}
+
+.wheel{
+    position:absolute;
+    width:8px;
+    height:18px;
+    background:#111;
+    border:1px solid #666;
+}
+
+.fl{left:-5px;top:10px;}
+.fr{right:-5px;top:10px;}
+.rl{left:-5px;bottom:10px;}
+.rr{right:-5px;bottom:10px;}
 
 #message{
     margin-top:10px;
     font-size:22px;
-    color:#00ff88;
+    color:#00ff99;
 }
 </style>
 </head>
@@ -87,28 +128,55 @@ Velocidad: <span id="speed">5</span>
 <div id="game"></div>
 
 <div id="message">
-↑ Acelerar | ↓ Frenar
+⬅️➡️ Mover | ⬆️ Acelerar | ⬇️ Frenar
 </div>
 
 <script>
 
-const game = document.getElementById("game");
+const game=document.getElementById("game");
+const levelText=document.getElementById("level");
+const speedText=document.getElementById("speed");
+const message=document.getElementById("message");
 
-let level = 1;
-let raceDistance = 0;
-let speed = 5;
-let maxDistance = 3000;
-let gameOver = false;
+let level=1;
+let speed=5;
+let raceDistance=0;
+let maxDistance=3500;
+let gameOver=false;
+let playerX=175;
 
-const levelText = document.getElementById("level");
-const speedText = document.getElementById("speed");
-const message = document.getElementById("message");
+const keys={};
 
-function createGameElements(){
+function createCar(className){
+
+    const car=document.createElement("div");
+    car.className="car "+className;
+
+    car.innerHTML=`
+        <div class="body"></div>
+
+        <div class="windshield"></div>
+
+        <div class="wheel fl"></div>
+        <div class="wheel fr"></div>
+
+        <div class="wheel rl"></div>
+        <div class="wheel rr"></div>
+    `;
+
+    return car;
+}
+
+const player=createCar("player");
+const enemy1=createCar("enemy1");
+const enemy2=createCar("enemy2");
+
+function createRoad(){
 
     game.innerHTML="";
 
     for(let i=0;i<12;i++){
+
         const line=document.createElement("div");
         line.className="roadLine";
         line.style.top=(i*70)+"px";
@@ -120,36 +188,33 @@ function createGameElements(){
     game.appendChild(enemy2);
 }
 
-const player=document.createElement("div");
-player.className="car player";
+createRoad();
 
-const enemy1=document.createElement("div");
-enemy1.className="car enemy1";
-
-const enemy2=document.createElement("div");
-enemy2.className="car enemy2";
-
-let playerX=175;
-let keys={};
-
-document.addEventListener("keydown",(e)=>{
-    keys[e.key]=true;
-});
-
-document.addEventListener("keyup",(e)=>{
-    keys[e.key]=false;
-});
+player.style.left="175px";
+player.style.bottom="20px";
 
 function resetEnemy(enemy){
 
-    enemy.style.top="-100px";
-
-    const lanes=[50,175,300];
+    const lanes=[60,175,290];
 
     enemy.style.left=
-    lanes[Math.floor(Math.random()*lanes.length)]
-    +"px";
+    lanes[Math.floor(Math.random()*lanes.length)]+"px";
+
+    enemy.style.top="-120px";
 }
+
+resetEnemy(enemy1);
+resetEnemy(enemy2);
+
+enemy2.style.top="-450px";
+
+document.addEventListener("keydown",e=>{
+    keys[e.key]=true;
+});
+
+document.addEventListener("keyup",e=>{
+    keys[e.key]=false;
+});
 
 function showVictoryScreen(){
 
@@ -170,17 +235,17 @@ function showVictoryScreen(){
 
         <h1 style="
             color:#FFD700;
-            font-size:50px;
+            font-size:55px;
             margin-bottom:20px;
         ">
-        🏆 ¡VICTORIA!
+            🏆 VICTORIA
         </h1>
 
         <p style="
-            font-size:22px;
-            margin-bottom:25px;
+            font-size:24px;
+            margin-bottom:30px;
         ">
-        Has completado los 3 niveles
+            ¡Has completado los 3 niveles!
         </p>
 
         <button id="restartBtn"
@@ -189,7 +254,7 @@ function showVictoryScreen(){
             font-size:20px;
             cursor:pointer;
             border:none;
-            background:#00AA55;
+            background:#00aa55;
             color:white;
             font-weight:bold;
         ">
@@ -201,14 +266,13 @@ function showVictoryScreen(){
 
     document
     .getElementById("restartBtn")
-    .addEventListener("click",()=>{
-        restart();
-    });
+    .addEventListener("click",restart);
 }
 
 function nextLevel(){
 
     if(level===3){
+
         showVictoryScreen();
         return;
     }
@@ -219,21 +283,72 @@ function nextLevel(){
     levelText.textContent=level;
 
     message.textContent=
-    "Nivel "+level+" iniciado";
+    "🏁 Nivel "+level+" iniciado";
+}
+
+function crash(){
+
+    gameOver=true;
+
+    message.innerHTML=
+    "💥 ACCIDENTE<br>Reiniciando...";
+
+    setTimeout(()=>{
+        restart();
+    },2000);
+}
+
+function restart(){
+
+    level=1;
+    speed=5;
+    raceDistance=0;
+    playerX=175;
+    gameOver=false;
+
+    levelText.textContent=level;
+    speedText.textContent=Math.floor(speed);
+
+    createRoad();
+
+    player.style.left="175px";
+    player.style.bottom="20px";
+
+    resetEnemy(enemy1);
+    resetEnemy(enemy2);
+
+    enemy2.style.top="-450px";
+
+    message.textContent=
+    "⬅️➡️ Mover | ⬆️ Acelerar | ⬇️ Frenar";
+}
+
+function collision(a,b){
+
+    const r1=a.getBoundingClientRect();
+    const r2=b.getBoundingClientRect();
+
+    return (
+        r1.left<r2.right &&
+        r1.right>r2.left &&
+        r1.top<r2.bottom &&
+        r1.bottom>r2.top
+    );
 }
 
 function update(){
 
     if(gameOver){
+
         requestAnimationFrame(update);
         return;
     }
 
     if(keys["ArrowLeft"])
-        playerX-=6;
+        playerX-=5;
 
     if(keys["ArrowRight"])
-        playerX+=6;
+        playerX+=5;
 
     if(keys["ArrowUp"] && speed<15)
         speed+=0.05;
@@ -241,11 +356,10 @@ function update(){
     if(keys["ArrowDown"] && speed>2)
         speed-=0.05;
 
-    if(playerX<20) playerX=20;
-    if(playerX>330) playerX=330;
+    if(playerX<25) playerX=25;
+    if(playerX>325) playerX=325;
 
     player.style.left=playerX+"px";
-    player.style.bottom="20px";
 
     speedText.textContent=
     Math.floor(speed);
@@ -267,99 +381,39 @@ function update(){
     let e1=parseFloat(enemy1.style.top);
     let e2=parseFloat(enemy2.style.top);
 
-    e1+=speed+(level*1.5);
-    e2+=speed+(level*1.2);
+    e1+=speed+(level*1.7);
+    e2+=speed+(level*1.5);
 
     enemy1.style.top=e1+"px";
     enemy2.style.top=e2+"px";
 
-    if(e1>800) resetEnemy(enemy1);
-    if(e2>800) resetEnemy(enemy2);
+    if(e1>800)
+        resetEnemy(enemy1);
 
-    checkCollision(player,enemy1);
-    checkCollision(player,enemy2);
+    if(e2>800)
+        resetEnemy(enemy2);
+
+    if(collision(player,enemy1) ||
+       collision(player,enemy2)){
+        crash();
+    }
 
     raceDistance+=speed;
 
     if(raceDistance>=maxDistance){
 
+        raceDistance=0;
+
         message.textContent=
-        "🏁 Nivel "+level+" completado";
+        "✅ Nivel "+level+" completado";
 
         setTimeout(()=>{
             nextLevel();
         },1000);
-
-        raceDistance=0;
     }
 
     requestAnimationFrame(update);
 }
-
-function checkCollision(a,b){
-
-    const r1=a.getBoundingClientRect();
-    const r2=b.getBoundingClientRect();
-
-    if(
-        r1.left<r2.right &&
-        r1.right>r2.left &&
-        r1.top<r2.bottom &&
-        r1.bottom>r2.top
-    ){
-        crash();
-    }
-}
-
-function crash(){
-
-    gameOver=true;
-
-    message.innerHTML=
-    "💥 ACCIDENTE<br>Reiniciando...";
-
-    setTimeout(()=>{
-        restart();
-    },2000);
-}
-
-function restart(){
-
-    gameOver=false;
-
-    level=1;
-    raceDistance=0;
-    speed=5;
-    playerX=175;
-
-    levelText.textContent=level;
-    speedText.textContent=Math.floor(speed);
-
-    player.style.left="175px";
-    player.style.bottom="20px";
-
-    enemy1.style.left="110px";
-    enemy1.style.top="-100px";
-
-    enemy2.style.left="240px";
-    enemy2.style.top="-400px";
-
-    createGameElements();
-
-    resetEnemy(enemy1);
-    resetEnemy(enemy2);
-
-    message.textContent=
-    "↑ Acelerar | ↓ Frenar";
-}
-
-createGameElements();
-
-player.style.left="175px";
-player.style.bottom="20px";
-
-resetEnemy(enemy1);
-resetEnemy(enemy2);
 
 update();
 
