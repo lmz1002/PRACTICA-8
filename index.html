@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Retro Racing 8-Bit</title>
+<title>Pixel Racer 8-Bit</title>
 
 <style>
 *{
@@ -14,56 +14,46 @@
 
 body{
     background:#111;
-    font-family:monospace;
+    font-family:Courier New, monospace;
     color:white;
     text-align:center;
     overflow:hidden;
 }
 
 h1{
-    margin:10px;
-    color:#ffeb3b;
+    margin:15px;
+    color:#ffcc00;
     text-shadow:3px 3px #000;
 }
 
 #info{
     margin-bottom:10px;
+    font-size:18px;
 }
 
 #game{
-    width:500px;
+    width:400px;
     height:700px;
     margin:auto;
     position:relative;
-    background:
-    repeating-linear-gradient(
-        to right,
-        #666 0,
-        #666 2px,
-        #444 2px,
-        #444 166px
-    );
-    border:6px solid white;
+    background:#444;
     overflow:hidden;
+    border:6px solid #fff;
 }
 
-.lane-line{
-    position:absolute;
-    width:6px;
-    height:40px;
+.roadLine{
+    width:10px;
+    height:60px;
     background:white;
-    left:166px;
-}
-
-.lane-line.right{
-    left:332px;
+    position:absolute;
+    left:195px;
 }
 
 .car{
     width:50px;
     height:80px;
     position:absolute;
-    border:3px solid #000;
+    border:3px solid black;
 }
 
 .player{
@@ -71,249 +61,229 @@ h1{
 }
 
 .enemy1{
-    background:cyan;
+    background:blue;
 }
 
 .enemy2{
-    background:lime;
+    background:green;
 }
-
-.wheel{
-    position:absolute;
-    width:8px;
-    height:18px;
-    background:black;
-}
-
-.left-top{left:-5px;top:10px;}
-.left-bottom{left:-5px;bottom:10px;}
-.right-top{right:-5px;top:10px;}
-.right-bottom{right:-5px;bottom:10px;}
 
 #message{
-    font-size:24px;
-    margin:10px;
-    min-height:30px;
-    color:#ffeb3b;
-}
-
-button{
-    padding:10px 20px;
-    font-size:18px;
-    cursor:pointer;
-    background:#ffeb3b;
-    border:none;
     margin-top:10px;
-    display:none;
+    font-size:22px;
+    color:#00ff88;
 }
 </style>
 </head>
 <body>
 
-<h1>🏁 RETRO RACING 8-BIT 🏁</h1>
+<h1>PIXEL RACER 8-BIT</h1>
 
 <div id="info">
-Nivel: <span id="level">1</span>/3 |
-Meta: <span id="distanceLeft">2000</span> m
+Nivel: <span id="level">1</span> |
+Velocidad: <span id="speed">5</span>
 </div>
 
-<div id="message"></div>
+<div id="game">
+</div>
 
-<div id="game"></div>
-
-<button id="restartBtn">Jugar de Nuevo</button>
+<div id="message">
+↑ Acelerar | ↓ Frenar
+</div>
 
 <script>
 
 const game = document.getElementById("game");
+
+let level = 1;
+let raceDistance = 0;
+let speed = 5;
+let maxDistance = 3000;
+let gameOver = false;
+
+const levelText = document.getElementById("level");
+const speedText = document.getElementById("speed");
 const message = document.getElementById("message");
-const levelSpan = document.getElementById("level");
-const distanceSpan = document.getElementById("distanceLeft");
-const restartBtn = document.getElementById("restartBtn");
 
-let keys = {};
+for(let i=0;i<12;i++){
+    const line=document.createElement("div");
+    line.className="roadLine";
+    line.style.top=(i*70)+"px";
+    game.appendChild(line);
+}
 
-document.addEventListener("keydown",e=>{
+const player=document.createElement("div");
+player.className="car player";
+player.style.left="175px";
+player.style.bottom="20px";
+game.appendChild(player);
+
+const enemy1=document.createElement("div");
+enemy1.className="car enemy1";
+enemy1.style.left="110px";
+enemy1.style.top="-100px";
+game.appendChild(enemy1);
+
+const enemy2=document.createElement("div");
+enemy2.className="car enemy2";
+enemy2.style.left="240px";
+enemy2.style.top="-400px";
+game.appendChild(enemy2);
+
+let playerX=175;
+let keys={};
+
+document.addEventListener("keydown",(e)=>{
     keys[e.key]=true;
 });
 
-document.addEventListener("keyup",e=>{
+document.addEventListener("keyup",(e)=>{
     keys[e.key]=false;
 });
 
-let level=1;
-let maxLevels=3;
-let raceDistance=2000;
-let playerDistance=0;
-let enemy1Distance=0;
-let enemy2Distance=0;
-let playing=true;
+function resetEnemy(enemy){
+    enemy.style.top="-100px";
 
-function createCar(className,x,y){
-
-    const car=document.createElement("div");
-    car.className="car "+className;
-
-    car.style.left=x+"px";
-    car.style.top=y+"px";
-
-    ["left-top","left-bottom","right-top","right-bottom"].forEach(c=>{
-
-        const w=document.createElement("div");
-        w.className="wheel "+c;
-        car.appendChild(w);
-
-    });
-
-    game.appendChild(car);
-
-    return car;
-}
-
-const player=createCar("player",58,580);
-const enemy1=createCar("enemy1",225,580);
-const enemy2=createCar("enemy2",392,580);
-
-let laneLines=[];
-
-for(let i=0;i<20;i++){
-
-    const l1=document.createElement("div");
-    l1.className="lane-line";
-    l1.style.top=(i*50)+"px";
-    game.appendChild(l1);
-
-    const l2=document.createElement("div");
-    l2.className="lane-line right";
-    l2.style.top=(i*50)+"px";
-    game.appendChild(l2);
-
-    laneLines.push(l1,l2);
-}
-
-function resetRace(){
-
-    playerDistance=0;
-    enemy1Distance=0;
-    enemy2Distance=0;
-
-    distanceSpan.textContent=raceDistance;
-
-    playing=true;
-
-    player.style.left="58px";
+    const lanes=[50,175,300];
+    enemy.style.left=lanes[Math.floor(Math.random()*lanes.length)]+"px";
 }
 
 function nextLevel(){
+    level++;
 
-    if(level>=maxLevels){
+    if(level>3){
+        level=1;
+    }
 
-        message.textContent="🏆 ¡Has completado los 3 niveles!";
-        restartBtn.style.display="inline-block";
-        playing=false;
+    raceDistance=0;
+
+    levelText.textContent=level;
+
+    message.textContent=
+    "Nivel "+level+" iniciado";
+}
+
+function update(){
+
+    if(gameOver){
+        requestAnimationFrame(update);
         return;
     }
 
-    level++;
+    if(keys["ArrowLeft"])
+        playerX-=6;
 
-    levelSpan.textContent=level;
+    if(keys["ArrowRight"])
+        playerX+=6;
 
-    raceDistance+=1000;
+    if(keys["ArrowUp"] && speed<15)
+        speed+=0.05;
 
-    message.textContent="✅ Nivel "+(level-1)+" completado";
+    if(keys["ArrowDown"] && speed>2)
+        speed-=0.05;
 
-    setTimeout(()=>{
-        message.textContent="";
-    },2000);
+    if(playerX<20) playerX=20;
+    if(playerX>330) playerX=330;
 
-    resetRace();
-}
+    player.style.left=playerX+"px";
 
-function gameLoop(){
+    speedText.textContent=Math.floor(speed);
 
-    if(playing){
+    document.querySelectorAll(".roadLine").forEach(line=>{
+        let y=parseFloat(line.style.top);
 
-        let playerSpeed=0;
+        y+=speed*2;
 
-        if(keys["ArrowUp"]) playerSpeed=8;
+        if(y>700)
+            y=-70;
 
-        if(keys["ArrowLeft"]){
+        line.style.top=y+"px";
+    });
 
-            let x=parseInt(player.style.left);
-            x=Math.max(10,x-5);
-            player.style.left=x+"px";
-        }
+    let e1=parseFloat(enemy1.style.top);
+    let e2=parseFloat(enemy2.style.top);
 
-        if(keys["ArrowRight"]){
+    e1+=speed+(level*1.5);
+    e2+=speed+(level*1.2);
 
-            let x=parseInt(player.style.left);
-            x=Math.min(440,x+5);
-            player.style.left=x+"px";
-        }
+    enemy1.style.top=e1+"px";
+    enemy2.style.top=e2+"px";
 
-        playerDistance+=playerSpeed;
+    if(e1>800) resetEnemy(enemy1);
+    if(e2>800) resetEnemy(enemy2);
 
-        enemy1Distance+=4+level*Math.random()*2;
-        enemy2Distance+=3+level*Math.random()*3;
+    checkCollision(player,enemy1);
+    checkCollision(player,enemy2);
 
-        let remaining=Math.max(
-            0,
-            raceDistance-Math.floor(playerDistance)
-        );
+    raceDistance+=speed;
 
-        distanceSpan.textContent=remaining;
+    if(raceDistance>=maxDistance){
 
-        laneLines.forEach(line=>{
+        message.textContent=
+        "🏆 Nivel "+level+" completado";
 
-            let y=parseInt(line.style.top);
-            y+=8+level;
-
-            if(y>700){
-                y=-40;
-            }
-
-            line.style.top=y+"px";
-        });
-
-        if(playerDistance>=raceDistance){
-
-            message.textContent="🏁 ¡Ganaste el nivel "+level+"!";
+        setTimeout(()=>{
             nextLevel();
-        }
+        },1000);
 
-        else if(enemy1Distance>=raceDistance){
-
-            message.textContent="💀 Te ganó el coche azul";
-            playing=false;
-            restartBtn.style.display="inline-block";
-        }
-
-        else if(enemy2Distance>=raceDistance){
-
-            message.textContent="💀 Te ganó el coche verde";
-            playing=false;
-            restartBtn.style.display="inline-block";
-        }
+        raceDistance=0;
     }
 
-    requestAnimationFrame(gameLoop);
+    requestAnimationFrame(update);
 }
 
-restartBtn.addEventListener("click",()=>{
+function checkCollision(a,b){
+
+    const r1=a.getBoundingClientRect();
+    const r2=b.getBoundingClientRect();
+
+    if(
+        r1.left<r2.right &&
+        r1.right>r2.left &&
+        r1.top<r2.bottom &&
+        r1.bottom>r2.top
+    ){
+        crash();
+    }
+}
+
+function crash(){
+
+    gameOver=true;
+
+    message.innerHTML=
+    "💥 ACCIDENTE<br>Recargando...";
+
+    setTimeout(()=>{
+        restart();
+    },2500);
+}
+
+function restart(){
+
+    gameOver=false;
 
     level=1;
-    raceDistance=2000;
+    raceDistance=0;
+    speed=5;
 
-    levelSpan.textContent=1;
+    playerX=175;
 
-    restartBtn.style.display="none";
-    message.textContent="";
+    player.style.left=playerX+"px";
 
-    resetRace();
-});
+    resetEnemy(enemy1);
+    resetEnemy(enemy2);
 
-resetRace();
-gameLoop();
+    levelText.textContent=level;
+
+    message.textContent=
+    "↑ Acelerar | ↓ Frenar";
+}
+
+resetEnemy(enemy1);
+resetEnemy(enemy2);
+
+update();
 
 </script>
 
