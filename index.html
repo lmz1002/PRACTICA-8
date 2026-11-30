@@ -84,8 +84,7 @@ Nivel: <span id="level">1</span> |
 Velocidad: <span id="speed">5</span>
 </div>
 
-<div id="game">
-</div>
+<div id="game"></div>
 
 <div id="message">
 ↑ Acelerar | ↓ Frenar
@@ -105,30 +104,30 @@ const levelText = document.getElementById("level");
 const speedText = document.getElementById("speed");
 const message = document.getElementById("message");
 
-for(let i=0;i<12;i++){
-    const line=document.createElement("div");
-    line.className="roadLine";
-    line.style.top=(i*70)+"px";
-    game.appendChild(line);
+function createGameElements(){
+
+    game.innerHTML="";
+
+    for(let i=0;i<12;i++){
+        const line=document.createElement("div");
+        line.className="roadLine";
+        line.style.top=(i*70)+"px";
+        game.appendChild(line);
+    }
+
+    game.appendChild(player);
+    game.appendChild(enemy1);
+    game.appendChild(enemy2);
 }
 
 const player=document.createElement("div");
 player.className="car player";
-player.style.left="175px";
-player.style.bottom="20px";
-game.appendChild(player);
 
 const enemy1=document.createElement("div");
 enemy1.className="car enemy1";
-enemy1.style.left="110px";
-enemy1.style.top="-100px";
-game.appendChild(enemy1);
 
 const enemy2=document.createElement("div");
 enemy2.className="car enemy2";
-enemy2.style.left="240px";
-enemy2.style.top="-400px";
-game.appendChild(enemy2);
 
 let playerX=175;
 let keys={};
@@ -142,19 +141,79 @@ document.addEventListener("keyup",(e)=>{
 });
 
 function resetEnemy(enemy){
+
     enemy.style.top="-100px";
 
     const lanes=[50,175,300];
-    enemy.style.left=lanes[Math.floor(Math.random()*lanes.length)]+"px";
+
+    enemy.style.left=
+    lanes[Math.floor(Math.random()*lanes.length)]
+    +"px";
+}
+
+function showVictoryScreen(){
+
+    gameOver=true;
+
+    game.innerHTML=`
+    <div style="
+        position:absolute;
+        inset:0;
+        background:#000;
+        display:flex;
+        flex-direction:column;
+        justify-content:center;
+        align-items:center;
+        color:white;
+        text-align:center;
+    ">
+
+        <h1 style="
+            color:#FFD700;
+            font-size:50px;
+            margin-bottom:20px;
+        ">
+        🏆 ¡VICTORIA!
+        </h1>
+
+        <p style="
+            font-size:22px;
+            margin-bottom:25px;
+        ">
+        Has completado los 3 niveles
+        </p>
+
+        <button id="restartBtn"
+        style="
+            padding:15px 30px;
+            font-size:20px;
+            cursor:pointer;
+            border:none;
+            background:#00AA55;
+            color:white;
+            font-weight:bold;
+        ">
+            Volver a jugar
+        </button>
+
+    </div>
+    `;
+
+    document
+    .getElementById("restartBtn")
+    .addEventListener("click",()=>{
+        restart();
+    });
 }
 
 function nextLevel(){
-    level++;
 
-    if(level>3){
-        level=1;
+    if(level===3){
+        showVictoryScreen();
+        return;
     }
 
+    level++;
     raceDistance=0;
 
     levelText.textContent=level;
@@ -186,10 +245,15 @@ function update(){
     if(playerX>330) playerX=330;
 
     player.style.left=playerX+"px";
+    player.style.bottom="20px";
 
-    speedText.textContent=Math.floor(speed);
+    speedText.textContent=
+    Math.floor(speed);
 
-    document.querySelectorAll(".roadLine").forEach(line=>{
+    document
+    .querySelectorAll(".roadLine")
+    .forEach(line=>{
+
         let y=parseFloat(line.style.top);
 
         y+=speed*2;
@@ -220,7 +284,7 @@ function update(){
     if(raceDistance>=maxDistance){
 
         message.textContent=
-        "🏆 Nivel "+level+" completado";
+        "🏁 Nivel "+level+" completado";
 
         setTimeout(()=>{
             nextLevel();
@@ -252,11 +316,11 @@ function crash(){
     gameOver=true;
 
     message.innerHTML=
-    "💥 ACCIDENTE<br>Recargando...";
+    "💥 ACCIDENTE<br>Reiniciando...";
 
     setTimeout(()=>{
         restart();
-    },2500);
+    },2000);
 }
 
 function restart(){
@@ -266,19 +330,33 @@ function restart(){
     level=1;
     raceDistance=0;
     speed=5;
-
     playerX=175;
 
-    player.style.left=playerX+"px";
+    levelText.textContent=level;
+    speedText.textContent=Math.floor(speed);
+
+    player.style.left="175px";
+    player.style.bottom="20px";
+
+    enemy1.style.left="110px";
+    enemy1.style.top="-100px";
+
+    enemy2.style.left="240px";
+    enemy2.style.top="-400px";
+
+    createGameElements();
 
     resetEnemy(enemy1);
     resetEnemy(enemy2);
 
-    levelText.textContent=level;
-
     message.textContent=
     "↑ Acelerar | ↓ Frenar";
 }
+
+createGameElements();
+
+player.style.left="175px";
+player.style.bottom="20px";
 
 resetEnemy(enemy1);
 resetEnemy(enemy2);
